@@ -1,5 +1,5 @@
 # CSV data files (don't commit personal focus data)
-focus_data.csv
+# focus_data.csv  # Commenting out so sample data deploys with app
 
 # Python cache
 __pycache__/
