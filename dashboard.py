@@ -23,32 +23,38 @@ st.set_page_config(
 )
 
 
+@st.cache_data
 def load_data():
     """
     Load focus data from CSV file.
+    Cached to avoid reloading on every rerun.
     
     Returns:
         pandas DataFrame if file exists, None otherwise
     """
-    filename = "focus_data.csv"
+    # Try multiple possible paths for the CSV file
+    possible_paths = [
+        "focus_data.csv",  # Current directory
+        os.path.join(os.path.dirname(__file__), "focus_data.csv"),  # Script directory
+    ]
     
-    # Check if the file exists
-    if not os.path.isfile(filename):
-        return None
+    for filename in possible_paths:
+        if os.path.isfile(filename):
+            try:
+                # Read the CSV file using pandas
+                df = pd.read_csv(filename)
+                
+                # Check if there's any data
+                if len(df) == 0:
+                    return None
+                
+                return df
+            except Exception as e:
+                st.error(f"Error loading data: {e}")
+                return None
     
-    try:
-        # Read the CSV file using pandas
-        df = pd.read_csv(filename)
-        
-        # Check if there's any data
-        if len(df) == 0:
-            return None
-        
-        return df
-    
-    except Exception as e:
-        st.error(f"Error loading data: {e}")
-        return None
+    # If we get here, file not found
+    return None
 
 
 def calculate_metrics(df):
