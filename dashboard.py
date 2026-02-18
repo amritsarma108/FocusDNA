@@ -12,8 +12,6 @@ from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import r2_score, mean_squared_error
 import numpy as np
-import seaborn as sns
-import matplotlib.pyplot as plt
 
 
 # Set page configuration for better appearance
@@ -593,7 +591,7 @@ def create_correlation_heatmap(df):
     This function:
     - Selects relevant features for analysis
     - Calculates correlation matrix using pandas
-    - Creates a visual heatmap using seaborn
+    - Creates an interactive visual heatmap using Plotly
     
     Correlation values range from -1 to 1:
     - Close to 1: Strong positive correlation (both increase together)
@@ -604,7 +602,7 @@ def create_correlation_heatmap(df):
         df: pandas DataFrame with focus data
     
     Returns:
-        matplotlib figure object or None if creation fails
+        plotly figure object or None if creation fails
     """
     try:
         # Select features for correlation analysis
@@ -624,35 +622,30 @@ def create_correlation_heatmap(df):
         # This shows how each feature correlates with every other feature
         correlation_matrix = correlation_data.corr()
         
-        # Create a figure for the heatmap
-        fig, ax = plt.subplots(figsize=(10, 8))
+        # Create an interactive heatmap using Plotly
+        fig = go.Figure(data=go.Heatmap(
+            z=correlation_matrix.values,
+            x=correlation_matrix.columns,
+            y=correlation_matrix.columns,
+            colorscale='RdBu',
+            zmid=0,
+            zmin=-1,
+            zmax=1,
+            text=np.round(correlation_matrix.values, 2),
+            texttemplate='%{text:.2f}',
+            textfont={"size": 10},
+            colorbar=dict(title="Correlation")
+        ))
         
-        # Create the heatmap using seaborn
-        # cmap='coolwarm' uses blue for negative, red for positive correlations
-        # annot=True shows the correlation values
-        # fmt='.2f' formats numbers to 2 decimal places
-        sns.heatmap(
-            correlation_matrix,
-            annot=True,
-            fmt='.2f',
-            cmap='coolwarm',
-            center=0,
-            square=True,
-            ax=ax,
-            cbar_kws={"label": "Correlation"},
-            vmin=-1,
-            vmax=1
+        # Update layout for better appearance
+        fig.update_layout(
+            title="Feature Correlation Heatmap",
+            xaxis_title="Features",
+            yaxis_title="Features",
+            height=600,
+            width=800,
+            template='plotly_white'
         )
-        
-        # Set title and labels
-        ax.set_title("Feature Correlation Heatmap", fontsize=14, fontweight='bold', pad=20)
-        
-        # Rotate labels for better readability
-        plt.xticks(rotation=45, ha='right')
-        plt.yticks(rotation=0)
-        
-        # Adjust layout to prevent label cutoff
-        plt.tight_layout()
         
         return fig
     
@@ -784,7 +777,7 @@ def display_advanced_analytics(df):
     
     heatmap_fig = create_correlation_heatmap(df)
     if heatmap_fig is not None:
-        st.pyplot(heatmap_fig)
+        st.plotly_chart(heatmap_fig, use_container_width=True, key="heatmap_chart")
     
     # Add spacing
     st.markdown("---")
